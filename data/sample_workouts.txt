@@ -1,0 +1,86 @@
+11/3 push
+bench 145x8,8,7
+ohp 85x6,6,5
+incline db 40s x10,10,9
+tricep pushdown 40 x 12 12 10
+
+11/5 pull
+dl 235x5
+pullups bw x11,9,8
+barbell row 115x10,10,8
+curls 20x12,12,10
+
+11/7 legs
+squat 185x5x3
+rdl 145x10,10
+leg press 270 x 12, 12, 10
+calf raises 135x15,15
+
+Nov 10 - push
+Bench Press 150 x 8, 7, 6
+ohp 90x5,5,4 felt heavy
+incline db 40s x10,10,10
+pushdowns 40x12,12,12
+
+11/12 pull
+deadlift 245x5
+pull ups bw x12,10,8
+row 115x10,10,10
+curls 25x10,9,8
+
+11/14 legs
+sq 190x5,5,5
+rdl 155 x 10,10
+leg press 290x12,10,10
+slept bad, cut it short
+
+11/17 push
+bnech 150x8,8,7
+ohp 90x5,5,4
+incline db 45s x8,8,7
+tricep pushdown 45x12,10,10
+
+11/19 pull
+dl 250x5
+pullups bw x12,10,9
+barbell row 120x8,8,8
+lat pulldown 110 x 12 12 10
+
+11/21 legs
+squats 195 5/5/5
+rdl 155x10,9
+calf raises 145x15,15,12
+
+11/24 push
+bench 155x8,7,6
+ohp 90x5,4,4
+dips bw x12,10,9
+
+Thanksgiving week - skipped
+
+12/1 push
+bench 155lbs x 8,8,7
+ohp 90x5,5,4 still stuck
+incline db 45s x10,9,8
+
+12/3 pull
+deadlift 260x5
+pullups bw+10 x8,7,6
+row 125x10,10,9
+curls 25x12,10,10
+
+12/5 legs
+squat 200x5x3
+rdl 165x8,8
+leg press 310x10,10,10
+
+12-08 push
+bench 160x6,6,5
+ohp 90 x 5,5,4
+incline db 45s x10,8,8
+pushdowns 50x10,10,10
+
+12/10 legs
+sq 205x5,5,4
+rdl 165x10,10
+calf raises 155x15,12
