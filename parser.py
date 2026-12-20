@@ -1,6 +1,12 @@
 import re
+from datetime import date
 
 MONTHS = r"^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"
+
+MONTH_NUMS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+
+YEAR = 2026
 
 ALIASES = {
     "bnech": "bench",
@@ -12,6 +18,17 @@ ALIASES = {
     "pushdowns": "tricep pushdown",
     "row": "barbell row",
 }
+
+
+def to_date(text):
+    m = re.match(r"(\d+)[/-](\d+)", text)
+    if m:
+        return date(YEAR, int(m.group(1)), int(m.group(2)))
+    m = re.match(r"([a-z]+)\s+(\d+)", text, re.IGNORECASE)
+    if m:
+        month = MONTH_NUMS[m.group(1).lower()[:3]]
+        return date(YEAR, month, int(m.group(2)))
+    return None
 
 
 def to_reps(text):
@@ -35,7 +52,7 @@ with open("data/sample_workouts.txt") as f:
         if not line:
             continue
         if re.match(r"^\d", line) or re.match(MONTHS, line, re.IGNORECASE):
-            current_date = line
+            current_date = str(to_date(line))
             continue
         s = re.search(r"(\d+)\s*x\s*(\d+)\s*x\s*(\d+)", line)
         if s:
@@ -58,3 +75,4 @@ with open("data/sample_workouts.txt") as f:
             print("MISSED:", line)
 
 print(len(lifts), "lifts parsed")
+print(lifts[0])
