@@ -35,7 +35,17 @@ def weekly_sets():
     return counts
 
 
-for exercise, e1rm in get_prs().items():
-    print(exercise, round(e1rm))
+def e1rm_history(exercise):
+    conn = sqlite3.connect("lifts.db")
+    rows = conn.execute(
+        "SELECT date, weight, reps FROM sets WHERE exercise = ? AND bodyweight = 0",
+        (exercise,),
+    ).fetchall()
+    conn.close()
 
-print(weekly_sets())
+    best = {}
+    for d, weight, reps in rows:
+        e1rm = epley(weight, reps)
+        if d not in best or e1rm > best[d]:
+            best[d] = e1rm
+    return best
