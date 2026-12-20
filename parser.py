@@ -21,7 +21,7 @@ def to_reps(text):
 
 def to_weight(text):
     if text.startswith("bw"):
-        extra = text[3:]
+        extra = text[2:].lstrip("+")
         return (int(extra) if extra else 0), True
     return int(text), False
 
@@ -58,5 +58,3 @@ with open("data/sample_workouts.txt") as f:
             print("MISSED:", line)
 
 print(len(lifts), "lifts parsed")
-for lift in lifts[:8]:
-    print(lift)
