@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import date
 
 
 def epley(weight, reps):
@@ -21,5 +22,20 @@ def get_prs():
             best[exercise] = e1rm
     return best
 
+
+def weekly_sets():
+    conn = sqlite3.connect("lifts.db")
+    rows = conn.execute("SELECT date FROM sets").fetchall()
+    conn.close()
+
+    counts = {}
+    for (d,) in rows:
+        week = date.fromisoformat(d).isocalendar().week
+        counts[week] = counts.get(week, 0) + 1
+    return counts
+
+
 for exercise, e1rm in get_prs().items():
     print(exercise, round(e1rm))
+
+print(weekly_sets())
