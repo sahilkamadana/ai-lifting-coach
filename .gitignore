@@ -15,3 +15,8 @@ __pycache__/
 *.db
 *.mp4
 *.mov
+
+# Local folders: personal videos/frames, downloaded model files, editor settings
+videos/
+models/
+.vscode/
