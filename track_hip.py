@@ -37,7 +37,9 @@ with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
 
 cap.release()
 
-ordered = sorted(hip for _, hip, _ in points)
+# drop = hip - knee: about -0.25 standing, about 0 at the bottom.
+# Camera movement shifts both joints, so subtracting mostly cancels it out.
+ordered = sorted(hip - knee for _, hip, knee in points)
 top = ordered[int(len(ordered) * 0.05)]
 bottom = ordered[int(len(ordered) * 0.95)]
 line = (top + bottom) / 2
@@ -48,13 +50,14 @@ is_down = False
 start = 0
 deepest = 0
 for f, hip, knee in points:
-    if hip > line and not is_down:
+    drop = hip - knee
+    if drop > line and not is_down:
         is_down = True
         start = f
-        deepest = hip - knee
+        deepest = drop
     elif is_down:
-        deepest = max(deepest, hip - knee)
-        if hip < line:
+        deepest = max(deepest, drop)
+        if drop < line:
             is_down = False
             seconds = (f - start) / fps
             if seconds >= MIN_REP:
