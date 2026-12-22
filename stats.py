@@ -49,3 +49,21 @@ def e1rm_history(exercise):
         if d not in best or e1rm > best[d]:
             best[d] = e1rm
     return best
+
+
+def get_plateaus(last_n=3):
+    stalled = []
+    for exercise in get_prs():
+        history = e1rm_history(exercise)
+        sessions = [history[d] for d in sorted(history)]
+        if len(sessions) <= last_n:
+            continue
+        before = max(sessions[:-last_n])
+        recent = max(sessions[-last_n:])
+        if recent <= before:
+            stalled.append(exercise)
+    return stalled
+
+
+if __name__ == "__main__":
+    print("stalled:", get_plateaus())
