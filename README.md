@@ -12,11 +12,21 @@ Everything runs locally and uses free tools.
 
 ## Screenshots
 
-<!-- Replace each line with an image, e.g. ![Targets](docs/targets.png) -->
+Next session targets, from the sample data:
 
-- _Screenshot: next session targets_
-- _Screenshot: estimated 1RM chart_
-- _Screenshot: lift video analysis_
+<img src="docs/targets.png" alt="Table of next session targets" width="600">
+
+Estimated 1RM over time:
+
+<img src="docs/e1rm_chart.png" alt="Line chart of estimated 1RM for barbell row" width="600">
+
+Lift video analysis:
+
+<img src="docs/video_analysis.png" alt="Bench press video with tracked arm joints and rep count" width="450">
+
+Video in the screenshot: [Barbell bench press exercise demonstration](https://commons.wikimedia.org/wiki/File:Barbell_bench_press_exercise_demonstration.webm)
+by Your Move, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0),
+with tracking lines and a rep count added.
 
 ## Features
 
@@ -62,6 +72,7 @@ counted when that value crosses a midpoint line and comes back.
 | `video_db.py` | Saves video results to SQLite |
 | `app.py` | The Streamlit app |
 | `check_pose.py` | Quick check of pose tracking on one video frame |
+| `tests/` | Parser accuracy check and rep-count results |
 
 ## Setup
 
@@ -100,10 +111,23 @@ python video_analysis.py videos/bench1.mov bench
 
 ## Accuracy
 
-| What | Result |
+These are small first tests, not proof of how it does on every log or video.
+
+**Parser:** tested on 42 made-up lines that are not in the sample data. A line only
+counts if every field is right. Run it with `python tests/check_parser.py`.
+
+| Kind of line | Correct |
 |---|---|
-| Parser accuracy | TBD |
-| Rep-count accuracy | TBD |
+| Same styles as the sample notes | 16 of 16 |
+| Variations, like `167.5` lb, `X` for `x`, or `squat 3x5 @ 205` | 4 of 16 |
+| Comments it should skip, like `slept 5 hours` | 1 of 4 |
+| Dates | 5 of 6 |
+
+**Rep counting:** the exact count was right on 6 of 10 public clips covering 8 lifts.
+The other 4 were counted too high. Those clips are cut mid-rep, and the app
+counted partial reps. The counts by eye were made from still frames with AI help
+and include only full reps. Details are in
+[tests/rep_count_results.csv](tests/rep_count_results.csv).
 
 ## Known limitations
 
@@ -112,6 +136,8 @@ python video_analysis.py videos/bench1.mov bench
 - The parser always reads `data/sample_workouts.txt`, and lines it can't read are
   skipped and printed as `MISSED`.
 - `python db.py` replaces all saved workout sets each time it runs.
+- Decimal weights, several weights on one line, and lift names without an alias are
+  read wrong. Some comments with numbers are saved as lifts.
 - Lifts with 3 or fewer sessions can't be flagged as stalled.
 - Targets round to the nearest 5 lb, which is a big change on light lifts.
 
