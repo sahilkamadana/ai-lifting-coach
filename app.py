@@ -1,8 +1,15 @@
 import streamlit as st
 import pandas as pd
-from stats import get_prs, e1rm_history, weekly_sets
+from stats import get_prs, e1rm_history, weekly_sets, get_plateaus, get_targets
 
 st.title("AI Lifting Coach")
+
+st.subheader("Today's targets")
+stalled = get_plateaus()
+for exercise, (w, r, note) in get_targets().items():
+    st.write(f"**{exercise}**: {w} x {r} ({note})")
+for exercise in stalled:
+    st.warning(f"{exercise} has stalled for 3 sessions")
 
 prs = get_prs()
 
