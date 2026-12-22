@@ -35,8 +35,9 @@ st.subheader("Personal records (estimated 1RM)")
 for exercise, e1rm in prs.items():
     st.write(exercise, round(e1rm))
 
-st.subheader("Squat video analysis")
-upload = st.file_uploader("Upload a squat video", type=["mov", "mp4"])
+st.subheader("Lift video analysis")
+st.caption("Rep counting only supports squats for now. Other lifts are coming.")
+upload = st.file_uploader("Upload a lift video", type=["mov", "mp4"])
 if upload is not None:
     if st.button("Analyze"):
         # Add the time to the name so an upload never overwrites another video
