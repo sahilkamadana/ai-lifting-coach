@@ -1,6 +1,8 @@
 import cv2
 import mediapipe as mp
 
+from video_db import save_video_result
+
 VIDEO = "videos/squat1.mov"
 OUTPUT = "videos/squat1_annotated.mp4"
 MODEL = "models/pose_landmarker_full.task"
@@ -70,9 +72,11 @@ print("reps counted:", len(reps))
 for n, (t, depth) in enumerate(reps, start=1):
     print("rep", n, round(t, 2), "sec,", "depth hit" if depth else "too high")
 
+slowdown = None  # needs at least 2 reps to compare
 if len(reps) >= 2:
     first, last = reps[0][0], reps[-1][0]
-    print("slowdown, first to last rep:", round((last - first) / first * 100), "%")
+    slowdown = (last - first) / first * 100
+    print("slowdown, first to last rep:", round(slowdown), "%")
 
 # Second pass: draw the leg and rep count on every frame
 cap = cv2.VideoCapture(VIDEO)
@@ -107,3 +111,8 @@ cap.release()
 if writer is not None:
     writer.release()
     print("saved", OUTPUT)
+
+rep_times = [seconds for seconds, _ in reps]
+depth_hits = sum(depth for _, depth in reps)  # True counts as 1
+save_video_result(VIDEO, rep_times, depth_hits, slowdown)
+print("saved result to lifts.db")
