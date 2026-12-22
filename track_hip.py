@@ -2,9 +2,11 @@ import cv2
 import mediapipe as mp
 
 VIDEO = "videos/squat1.mov"
+OUTPUT = "videos/squat1_annotated.mp4"
 MODEL = "models/pose_landmarker_full.task"
 HIP = 24   # right hip
 KNEE = 26  # right knee
+ANKLE = 28  # right ankle
 MIN_REP = 0.5  # seconds below the line, anything faster is ignored
 
 options = mp.tasks.vision.PoseLandmarkerOptions(
@@ -15,6 +17,7 @@ options = mp.tasks.vision.PoseLandmarkerOptions(
 cap = cv2.VideoCapture(VIDEO)
 fps = cap.get(cv2.CAP_PROP_FPS)
 points = []  # (frame number, hip height, knee height)
+joints = {}  # frame number -> hip, knee, ankle landmarks, for drawing
 
 with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
     frame_num = 0
@@ -29,6 +32,7 @@ with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
         if result.pose_landmarks:
             body = result.pose_landmarks[0]
             points.append((frame_num, body[HIP].y, body[KNEE].y))
+            joints[frame_num] = [body[HIP], body[KNEE], body[ANKLE]]
         frame_num += 1
 
 cap.release()
@@ -39,6 +43,7 @@ bottom = ordered[int(len(ordered) * 0.95)]
 line = (top + bottom) / 2
 
 reps = []  # (seconds, hit depth?)
+rep_ends = []  # frame number where each rep finished
 is_down = False
 start = 0
 deepest = 0
@@ -54,6 +59,7 @@ for f, hip, knee in points:
             seconds = (f - start) / fps
             if seconds >= MIN_REP:
                 reps.append((seconds, deepest > 0))
+                rep_ends.append(f)
             else:
                 print("IGNORED dip at", round(start / fps, 1), "sec")
 
@@ -64,3 +70,37 @@ for n, (t, depth) in enumerate(reps, start=1):
 if len(reps) >= 2:
     first, last = reps[0][0], reps[-1][0]
     print("slowdown, first to last rep:", round((last - first) / first * 100), "%")
+
+# Second pass: draw the leg and rep count on every frame
+cap = cv2.VideoCapture(VIDEO)
+writer = None
+frame_num = 0
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    height, width = frame.shape[:2]
+    if writer is None:
+        codec = cv2.VideoWriter_fourcc(*"mp4v")
+        writer = cv2.VideoWriter(OUTPUT, codec, fps, (width, height))
+        if not writer.isOpened():
+            raise SystemExit("could not open " + OUTPUT)
+
+    size = max(2, height // 200)  # scale the drawing to the video
+    # landmarks run 0 to 1, so multiply by the frame size to get pixels
+    leg = [(int(p.x * width), int(p.y * height)) for p in joints.get(frame_num, [])]
+    for a, b in zip(leg, leg[1:]):
+        cv2.line(frame, a, b, (0, 255, 0), size)
+    for spot in leg:
+        cv2.circle(frame, spot, size * 2, (0, 0, 255), -1)
+
+    done = sum(end <= frame_num for end in rep_ends)
+    cv2.putText(frame, f"Reps: {done}", (size * 6, size * 16),
+                cv2.FONT_HERSHEY_SIMPLEX, height / 500, (255, 255, 255), size)
+    writer.write(frame)
+    frame_num += 1
+
+cap.release()
+if writer is not None:
+    writer.release()
+    print("saved", OUTPUT)
