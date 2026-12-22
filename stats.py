@@ -65,5 +65,33 @@ def get_plateaus(last_n=3):
     return stalled
 
 
+def last_top_set(exercise):
+    conn = sqlite3.connect("lifts.db")
+    row = conn.execute(
+        """SELECT weight, MAX(reps) FROM sets
+           WHERE exercise = ? AND bodyweight = 0
+             AND date = (SELECT MAX(date) FROM sets WHERE exercise = ? AND bodyweight = 0)
+           GROUP BY weight ORDER BY weight DESC LIMIT 1""",
+        (exercise, exercise),
+    ).fetchone()
+    conn.close()
+    return row
+
+
+def get_targets():
+    stalled = get_plateaus()
+    targets = {}
+    for exercise in get_prs():
+        weight, reps = last_top_set(exercise)
+        if exercise in stalled:
+            new_weight = round(weight * 0.9 / 5) * 5
+            targets[exercise] = (new_weight, reps, "stalled, deload 10%")
+        else:
+            targets[exercise] = (weight + 5, reps, "add 5 lb")
+    return targets
+
+
 if __name__ == "__main__":
     print("stalled:", get_plateaus())
+    for exercise, (w, r, note) in get_targets().items():
+        print(exercise, w, "x", r, "-", note)
