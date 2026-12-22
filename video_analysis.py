@@ -193,7 +193,7 @@ def analyze_video(path, lift="squat"):
 
 
 if __name__ == "__main__":
-    # usage: python track_hip.py videos/bench1.mov bench
+    # usage: python video_analysis.py videos/bench1.mov bench
     video = sys.argv[1] if len(sys.argv) > 1 else "videos/squat1.mov"
     lift = sys.argv[2] if len(sys.argv) > 2 else "squat"
     if lift not in LIFTS:

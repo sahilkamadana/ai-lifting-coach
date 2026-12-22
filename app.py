@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 import pandas as pd
 from stats import get_prs, e1rm_history, weekly_sets, get_targets
-from track_hip import LIFTS, analyze_video
+from video_analysis import LIFTS, analyze_video
 
 st.title("AI Lifting Coach")
 
