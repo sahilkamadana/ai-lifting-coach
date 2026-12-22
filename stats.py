@@ -30,8 +30,9 @@ def weekly_sets():
 
     counts = {}
     for (d,) in rows:
-        week = date.fromisoformat(d).isocalendar().week
-        counts[week] = counts.get(week, 0) + 1
+        iso = date.fromisoformat(d).isocalendar()
+        key = (iso.year, iso.week)  # the year keeps week 2 of 2026 and 2027 apart
+        counts[key] = counts.get(key, 0) + 1
     return counts
 
 

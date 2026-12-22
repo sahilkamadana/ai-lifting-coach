@@ -28,7 +28,7 @@ st.line_chart(df.sort_index())
 st.subheader("Hard sets per week")
 weeks = weekly_sets()
 weeks_df = pd.DataFrame({"sets": list(weeks.values())},
-                        index=list(weeks.keys()))
+                        index=[f"{year}-W{week:02d}" for year, week in weeks])
 st.bar_chart(weeks_df.sort_index())
 
 st.subheader("Personal records (estimated 1RM)")
